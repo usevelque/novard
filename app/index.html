@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novard App | Hyperliquid Liquidation Monitor</title>
+<meta name="description" content="Paste any Hyperliquid address and see how far every position is from liquidation. Free, no wallet connect.">
+<meta property="og:title" content="Novard App | Hyperliquid Liquidation Monitor">
+<meta property="og:description" content="Paste any Hyperliquid address and see how far every position is from liquidation. Free, no wallet connect.">
+<meta property="og:image" content="../brand/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090c;--p:#0e1217;--p2:#11161d;--b:#1e2631;--b2:#2c3747;--t:#f4f6f8;--m:#8b97a8;--d:#5b6778;--a:#4bbfe2;--ad:#0b2a33;--w:#f5a524;--wd:#2a1d06;--r:#ff6b6b;--rd:#2a0f12}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:radial-gradient(90% 50% at 50% -10%,#0c1a20 0%,var(--bg) 60%) no-repeat,var(--bg);color:var(--t);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.h{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.01em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.wrap{max-width:1128px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--b);position:sticky;top:0;background:rgba(7,9,12,.85);backdrop-filter:blur(10px);z-index:5}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-family:"Space Grotesk";font-weight:600;font-size:19px}
+.logo img{width:24px;height:24px;border-radius:6px}
+nav{display:flex;align-items:center;gap:22px;color:var(--m);font-size:14px}
+nav a:hover{color:var(--t)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:9px;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:filter .15s,background .15s}
+.btn.pri{background:var(--a);color:#04161c}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--p2);color:var(--t);border-color:var(--b2)}
+.btn.sec:hover{background:#161d26}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:"Geist Mono";font-size:11px;color:var(--a);background:var(--ad);border:1px solid #14475a;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.pill.w{color:var(--w);background:var(--wd);border-color:#4a3410}
+.pill.r{color:var(--r);background:var(--rd);border-color:#4a1c20}
+.pill.n{color:var(--m);background:var(--p2);border-color:var(--b2)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.card{background:var(--p);border:1px solid var(--b);border-radius:12px}
+.hero{padding:44px 0 22px}
+.hero h1{font-size:40px;line-height:1.08;margin:14px 0 10px}
+.hero p{color:var(--m);max-width:620px}
+form.addr{display:flex;gap:10px;margin-top:22px;max-width:720px}
+form.addr input{flex:1;height:44px;border-radius:10px;border:1px solid var(--b2);background:var(--p);color:var(--t);padding:0 14px;font-family:"Geist Mono";font-size:14px;outline:none;min-width:0}
+form.addr input:focus{border-color:var(--a)}
+.err{color:var(--r);font-size:13px;margin-top:10px;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}
+.k{padding:16px}
+.k .l{font-size:12px;color:var(--m)}
+.k .v{font-family:"Space Grotesk";font-weight:600;font-size:24px;margin:6px 0 2px}
+.k .s{font-family:"Geist Mono";font-size:11px;color:var(--d)}
+.cols{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;align-items:start}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 8px}
+.ph .t{font-family:"Space Grotesk";font-weight:600;font-size:15px}
+.sub{font-family:"Geist Mono";font-size:11px;color:var(--d)}
+.pos{margin:0 12px 10px;padding:12px 14px;border:1px solid var(--b);border-radius:10px;background:var(--p2);display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.pos .nm{font-weight:600}
+.pos .meta{font-family:"Geist Mono";font-size:11px;color:var(--d);grid-column:1/2}
+.track{grid-column:1/3;height:5px;background:#1a222c;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;transition:width .4s}
+.empty{padding:22px 16px 26px;color:var(--m);font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{font-family:"Geist Mono";font-size:10px;color:var(--d);font-weight:400;text-align:left;padding:8px 16px;letter-spacing:.04em}
+td{font-size:13px;padding:10px 16px;border-top:1px solid #161c24}
+td.mono{font-size:12px}
+.al{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #161c24}
+.al:first-of-type{border-top:0}
+.sw{position:relative;width:38px;height:22px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#1a222c;border:1px solid var(--b2);border-radius:20px;cursor:pointer;transition:.2s}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--m);border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ad);border-color:#14475a}
+.sw input:checked+span:before{transform:translateX(16px);background:var(--a)}
+.soon{padding:16px}
+.soon li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #161c24;font-size:13px}
+.soon li:first-child{border-top:0}
+.soon li span:last-child{font-family:"Geist Mono";font-size:12px;color:var(--a);text-align:right}
+.note{font-size:12px;color:var(--d);margin-top:10px}
+footer{border-top:1px solid var(--b);margin-top:48px;padding:22px 0 30px;color:var(--d);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hide{display:none!important}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.hero h1{font-size:32px}}
+@media (max-width:560px){nav .opt{display:none}form.addr{flex-direction:column}form.addr input{flex:none;width:100%;font-size:13px}.btn{width:100%}.bar .btn{width:auto}.k .v{font-size:20px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo" href="../"><img src="../brand/mark.png" alt="">Novard</a>
+  <nav><a class="opt" href="../">Home</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn sec" href="../" style="height:36px">Back to site</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="pill"><span class="dot"></span>Risk monitor is live</span>
+    <h1 class="h">Liquidation Risk Monitor</h1>
+    <p>Paste any Hyperliquid address. See every open position, its liquidation price and how far it is. Free, read-only, no wallet connect.</p>
+    <form class="addr" id="f" autocomplete="off">
+      <input id="addr" placeholder="0x... Hyperliquid address" spellcheck="false" aria-label="Hyperliquid address">
+      <button class="btn pri" type="submit">Watch address</button>
+    </form>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section id="out" class="hide">
+    <div class="grid">
+      <div class="card k"><div class="l">Account value</div><div class="v" id="kAv">-</div><div class="s" id="kAvS">perps margin account</div></div>
+      <div class="card k"><div class="l">Margin used</div><div class="v" id="kMu">-</div><div class="s" id="kMuS">-</div></div>
+      <div class="card k"><div class="l">Open positions</div><div class="v" id="kN">-</div><div class="s" id="kNS">-</div></div>
+      <div class="card k"><div class="l">Closest to liquidation</div><div class="v" id="kC">-</div><div class="s" id="kCS">-</div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="card">
+          <div class="ph"><div><div class="t">Distance to Liquidation</div><div class="sub" id="upd">Updating every 5s</div></div><span class="pill" id="live"><span class="dot"></span>Hyperliquid API</span></div>
+          <div id="positions"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="ph"><div><div class="t">Recent Liquidations</div><div class="sub">From this address's latest fills on Hyperliquid</div></div></div>
+          <div id="liqs"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="ph"><div class="t">Alerts</div><span class="pill n" id="nstate">Off</span></div>
+          <div class="al"><span>Alert at 10% to liquidation</span><label class="sw"><input type="checkbox" data-th="10" checked><span></span></label></div>
+          <div class="al"><span>Alert at 5% to liquidation</span><label class="sw"><input type="checkbox" data-th="5" checked><span></span></label></div>
+          <div class="al"><span>Alert at 2% to liquidation</span><label class="sw"><input type="checkbox" data-th="2" checked><span></span></label></div>
+          <div style="padding:4px 16px 16px"><button class="btn sec" id="nbtn" style="width:100%">Turn on browser alerts</button><div class="note">Alerts fire while this tab stays open.</div></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="ph"><div class="t">Novard Cover</div><span class="pill w">Opens with the coin</span></div>
+          <ul class="soon">
+            <li><span>Refund</span><span>30% of what you lost</span></li>
+            <li><span>Limit</span><span>25% of your holding</span></li>
+            <li><span>Holding counted</span><span>7-day minimum</span></li>
+            <li><span>Weekly budget</span><span>10% of the pool</span></li>
+            <li><span>Paid as</span><span>Half USDC, half coins</span></li>
+          </ul>
+          <div style="padding:0 16px 16px"><button class="btn pri" disabled style="width:100%">Sign &amp; Claim</button><div class="note">Claims open when the coin launches on Montra. Follow <a href="https://x.com/usenovard" target="_blank" rel="noopener" style="color:var(--a)">@usenovard</a> for the contract address. Any address posted elsewhere is not ours.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Novard</span><span>Novard is not insurance. Data comes from the public Hyperliquid API.</span></div></footer>
+
+<script>
+(function(){
+  var API='https://api.hyperliquid.xyz/info';
+  var $=function(id){return document.getElementById(id)};
+  var user=null, timer=null, fired={}, busy=false;
+  function post(body){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+  function usd(x,d){x=+x;if(!isFinite(x))return '-';var s=Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d});return (x<0?'-$':'$')+s}
+  function px(x){x=+x;if(!isFinite(x)||x<=0)return '-';var d=x>=1000?0:x>=100?1:x>=1?2:x>=0.01?4:6;return '$'+x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function short(a){return a.slice(0,6)+'…'+a.slice(-4)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function pct(d){return d>=100?'100%+':d.toFixed(1)+'%'}
+  function lvl(d){return d==null?'n':d<5?'r':d<10?'w':''}
+  function color(d){return d==null?'var(--d)':d<5?'var(--r)':d<10?'var(--w)':'var(--a)'}
+  function ths(){return [].slice.call(document.querySelectorAll('[data-th]')).filter(function(i){return i.checked}).map(function(i){return +i.dataset.th})}
+  function notify(coin,side,d){
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    try{new Notification('Novard: '+coin+' '+side+' is '+d.toFixed(1)+'% from liquidation',{body:'Address '+short(user)+'. Add margin or cut size on Hyperliquid.',icon:'../brand/favicon.png',tag:coin+side})}catch(e){}
+  }
+  function setState(){
+    var s=$('nstate');
+    if(!('Notification' in window)){s.textContent='Not supported';$('nbtn').disabled=true;return}
+    var p=Notification.permission;
+    s.textContent=p==='granted'?'On':p==='denied'?'Blocked':'Off';
+    s.className='pill '+(p==='granted'?'':'n');
+    $('nbtn').textContent=p==='granted'?'Browser alerts are on':p==='denied'?'Alerts blocked in browser settings':'Turn on browser alerts';
+    $('nbtn').disabled=p!=='default';
+  }
+  $('nbtn').onclick=function(){if('Notification' in window)Notification.requestPermission().then(setState)};
+  setState();
+
+  function render(st,mids){
+    var ms=st.marginSummary||{}, av=+ms.accountValue||0, mu=+ms.totalMarginUsed||0;
+    $('kAv').textContent=usd(av);
+    $('kMu').textContent=usd(mu);
+    $('kMuS').textContent=av>0?((mu/av)*100).toFixed(1)+'% of account':'-';
+    var ps=(st.assetPositions||[]).map(function(a){return a.position}).filter(function(p){return p&&+p.szi!==0});
+    $('kN').textContent=ps.length;
+    $('kNS').textContent=ps.length?ps.length===1?'1 perp position':ps.length+' perp positions':'nothing open';
+    var rows=ps.map(function(p){
+      var sz=+p.szi, side=sz>0?'Long':'Short', mark=+(mids&&mids[p.coin])||(+p.positionValue/Math.abs(sz)), liq=p.liquidationPx==null?null:+p.liquidationPx;
+      var d=null; if(liq&&mark>0){d=sz>0?(mark-liq)/mark*100:(liq-mark)/mark*100; if(d<0)d=0}
+      return {coin:p.coin,side:side,lev:p.leverage&&p.leverage.value,type:p.leverage&&p.leverage.type,mark:mark,liq:liq,d:d,m:+p.marginUsed,pnl:+p.unrealizedPnl,val:+p.positionValue,entry:+p.entryPx};
+    }).sort(function(a,b){return (a.d==null?1e9:a.d)-(b.d==null?1e9:b.d)});
+    var c=rows.filter(function(r){return r.d!=null})[0];
+    $('kC').textContent=c?pct(c.d):'-';
+    $('kC').style.color=c?color(c.d):'';
+    $('kCS').textContent=c?c.coin+' '+c.side.toLowerCase()+' · liq '+px(c.liq):'no liquidation price';
+    if(!rows.length){$('positions').innerHTML='<div class="empty">No open perp positions on this address right now.</div>'}
+    else $('positions').innerHTML=rows.map(function(r){
+      var w=r.d==null?100:Math.max(3,Math.min(100,r.d*3));
+      return '<div class="pos"><div><div class="nm">'+esc(r.coin)+' · '+r.side+(r.lev?' '+r.lev+'x':'')+(r.type==='isolated'?' <span class="sub">isolated</span>':'')+'</div>'+
+        '<div class="meta">mark '+px(r.mark)+' · liq '+(r.liq?px(r.liq):'none')+' · margin '+usd(r.m)+' · pnl <span style="color:'+(r.pnl<0?'var(--r)':'var(--a)')+'">'+usd(r.pnl)+'</span></div></div>'+
+        '<span class="pill '+lvl(r.d)+'">'+(r.d==null?'no liq price':pct(r.d)+' to liq')+'</span>'+
+        '<div class="track"><i style="width:'+w+'%;background:'+color(r.d)+'"></i></div></div>';
+    }).join('');
+    var on=ths();
+    rows.forEach(function(r){
+      if(r.d==null)return; var key=r.coin+r.side;
+      on.forEach(function(t){var k=key+':'+t; if(r.d<=t&&!fired[k]){fired[k]=1;notify(r.coin,r.side.toLowerCase(),r.d)} if(r.d>t+1)delete fired[k]});
+    });
+    $('upd').textContent='Updated '+new Date().toLocaleTimeString()+' · every 5s';
+  }
+  function renderLiqs(fills){
+    var u=user.toLowerCase();
+    var l=(fills||[]).filter(function(f){return f.liquidation&&(!f.liquidation.liquidatedUser||f.liquidation.liquidatedUser.toLowerCase()===u)});
+    var byHash={};
+    l.forEach(function(f){var k=f.hash||f.time;var g=byHash[k]||(byHash[k]={coin:f.coin,time:f.time,dir:f.dir,pnl:0,fee:0});g.pnl+=+f.closedPnl||0;g.fee+=+f.fee||0});
+    var g=Object.keys(byHash).map(function(k){return byHash[k]}).sort(function(a,b){return b.time-a.time}).slice(0,8);
+    if(!g.length){$('liqs').innerHTML='<div class="empty">No liquidations in this address\'s recent fills.</div>';return}
+    $('liqs').innerHTML='<table><tr><th>TIME</th><th>POSITION</th><th>LOST</th><th>30% BACK*</th></tr>'+g.map(function(x){
+      var lost=Math.max(0,-(x.pnl)+x.fee);
+      return '<tr><td class="mono">'+new Date(x.time).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(x.coin)+' <span class="sub">'+esc(x.dir||'')+'</span></td><td class="mono">'+usd(lost)+'</td><td class="mono" style="color:var(--a)">'+usd(lost*0.3)+'</td></tr>';
+    }).join('')+'</table><div class="note" style="padding:0 16px 14px">*What Novard would return at 30%, before the holding limit and the weekly budget. Cover starts with the coin, past liquidations are not paid.</div>';
+  }
+  function tick(first){
+    if(!user||busy)return; busy=true;
+    Promise.all([post({type:'clearinghouseState',user:user}),post({type:'allMids'})]).then(function(r){
+      $('err').textContent='';$('out').classList.remove('hide');render(r[0],r[1]);
+      $('live').className='pill';
+    }).catch(function(e){$('err').textContent='Could not reach Hyperliquid ('+e.message+'). Retrying.';$('live').className='pill w'}).then(function(){busy=false});
+    if(first)post({type:'userFills',user:user}).then(renderLiqs).catch(function(){$('liqs').innerHTML='<div class="empty">Could not load fills.</div>'});
+  }
+  function start(a){
+    a=(a||'').trim();
+    if(!/^0x[0-9a-fA-F]{40}$/.test(a)){$('err').textContent='Enter a full 0x address, 42 characters.';return}
+    user=a; fired={}; $('addr').value=a;
+    try{localStorage.setItem('novard.addr',a)}catch(e){}
+    try{var u=new URL(location.href);u.searchParams.set('a',a);history.replaceState(null,'',u)}catch(e){}
+    $('positions').innerHTML='<div class="empty">Loading positions…</div>';$('liqs').innerHTML='<div class="empty">Loading fills…</div>';
+    clearInterval(timer); tick(true); timer=setInterval(function(){if(!document.hidden||Notification.permission==='granted')tick(false)},5000);
+  }
+  $('f').onsubmit=function(e){e.preventDefault();start($('addr').value)};
+  var q=null;try{q=new URL(location.href).searchParams.get('a')}catch(e){}
+  var saved=null;try{saved=localStorage.getItem('novard.addr')}catch(e){}
+  if(q||saved)start(q||saved);
+})();
+</script>
+</body>
+</html>
