@@ -142,7 +142,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div class="al"><span>Alert at 10% to liquidation</span><label class="sw"><input type="checkbox" data-th="10" checked><span></span></label></div>
           <div class="al"><span>Alert at 5% to liquidation</span><label class="sw"><input type="checkbox" data-th="5" checked><span></span></label></div>
           <div class="al"><span>Alert at 2% to liquidation</span><label class="sw"><input type="checkbox" data-th="2" checked><span></span></label></div>
-          <div style="padding:4px 16px 16px"><button class="btn sec" id="nbtn" style="width:100%">Turn on browser alerts</button><div class="note">Alerts fire while this tab stays open.</div></div>
+          <div style="padding:4px 16px 16px"><button class="btn sec" id="nbtn" style="width:100%">Turn on alerts</button><div class="note" id="nnote">Alerts keep coming when this site is closed.</div></div>
         </div>
         <div class="card" style="margin-top:12px">
           <div class="ph"><div class="t">Novard Cover</div><span class="pill w">Opens with the coin</span></div>
@@ -179,18 +179,60 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   function ths(){return [].slice.call(document.querySelectorAll('[data-th]')).filter(function(i){return i.checked}).map(function(i){return +i.dataset.th})}
   function notify(coin,side,d){
     if(!('Notification' in window)||Notification.permission!=='granted')return;
-    try{new Notification('Novard: '+coin+' '+side+' is '+d.toFixed(1)+'% from liquidation',{body:'Address '+short(user)+'. Add margin or cut size on Hyperliquid.',icon:'../brand/favicon.png',tag:coin+side})}catch(e){}
+    coin=coin.replace(/^[a-z0-9]+:/,'');try{new Notification('Novard: '+coin+' '+side+' is '+d.toFixed(1)+'% from liquidation',{body:'Address '+short(user)+'. Add margin or cut size on Hyperliquid.',icon:'../brand/favicon.png',tag:'novard-'+coin+side})}catch(e){}
   }
+  var ALERTS='https://novard-alerts.novard.workers.dev', reg=null, pushSub=null, pushAddr=null;
+  var canPush=ALERTS.indexOf('http')===0&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  function b64k(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+  function api(path,body){return fetch(ALERTS+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
   function setState(){
-    var s=$('nstate');
-    if(!('Notification' in window)){s.textContent='Not supported';$('nbtn').disabled=true;return}
+    var s=$('nstate'),b=$('nbtn'),n=$('nnote');
+    if(!('Notification' in window)){s.textContent='Not supported';s.className='pill n';b.disabled=true;n.textContent='This browser has no notifications. On iPhone, add the site to your Home Screen first.';return}
     var p=Notification.permission;
-    s.textContent=p==='granted'?'On':p==='denied'?'Blocked':'Off';
-    s.className='pill '+(p==='granted'?'':'n');
-    $('nbtn').textContent=p==='granted'?'Browser alerts are on':p==='denied'?'Alerts blocked in browser settings':'Turn on browser alerts';
-    $('nbtn').disabled=p!=='default';
+    if(p==='denied'){s.textContent='Blocked';s.className='pill n';b.textContent='Alerts blocked in browser settings';b.disabled=true;return}
+    if(pushSub){s.textContent='On';s.className='pill';b.disabled=false;
+      var other=pushAddr&&user&&pushAddr.toLowerCase()!==user.toLowerCase();
+      b.textContent=other?'Move alerts to this address':'Turn off alerts';
+      n.innerHTML='Watching '+(pushAddr?short(pushAddr):'this address')+' every minute, also when this site is closed.'+(other?' <a href="#" id="noff" style="color:var(--a)">Turn off</a>':'');
+      var off=$('noff');if(off)off.onclick=function(e){e.preventDefault();turnOff()};
+      return}
+    if(p==='granted'&&!canPush){s.textContent='On';s.className='pill';b.textContent='Alerts are on';b.disabled=true;n.textContent='Alerts fire while this tab stays open.';return}
+    s.textContent='Off';s.className='pill n';b.textContent='Turn on alerts';b.disabled=false;
+    n.textContent=canPush?'Alerts keep coming when this site is closed.':'Alerts fire while this tab stays open.';
   }
-  $('nbtn').onclick=function(){if('Notification' in window)Notification.requestPermission().then(setState)};
+  function syncSub(){
+    if(!pushSub||!user)return Promise.resolve();
+    return api('/sub',{sub:pushSub.toJSON(),address:user,th:ths()}).then(function(){pushAddr=user;setState()}).catch(function(){});
+  }
+  function enablePush(){
+    return navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return navigator.serviceWorker.ready})
+      .then(function(){return api('/vapid')})
+      .then(function(v){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64k(v.key)})})
+      .then(function(s){pushSub=s;return syncSub()});
+  }
+  function turnOff(){var s=pushSub;pushSub=null;pushAddr=null;if(s){api('/unsub',{endpoint:s.endpoint}).catch(function(){});s.unsubscribe().catch(function(){})}setState()}
+  window.__nvState=setState;
+  $('nbtn').onclick=function(){
+    if(!('Notification' in window))return;
+    if(pushSub){if(pushAddr&&user&&pushAddr.toLowerCase()!==user.toLowerCase())syncSub();else turnOff();return}
+    $('nbtn').disabled=true;$('nbtn').textContent='Turning on…';
+    Notification.requestPermission().then(function(p){
+      if(p!=='granted'||!canPush){setState();return}
+      return enablePush().catch(function(e){$('nnote').textContent='Background alerts failed ('+e.message+'). Alerts still fire while this tab stays open.'}).then(setState);
+    });
+  };
+  [].forEach.call(document.querySelectorAll('[data-th]'),function(i){i.addEventListener('change',function(){if(pushSub&&pushAddr&&user&&pushAddr.toLowerCase()===user.toLowerCase())syncSub()})});
+  if(canPush){
+    navigator.serviceWorker.getRegistration('sw.js').then(function(r){
+      if(!r)return; reg=r; return r.pushManager.getSubscription().then(function(s){
+        if(!s)return; pushSub=s;
+        return api('/status',{endpoint:s.endpoint}).then(function(st){
+          if(st&&st.on){pushAddr=st.address;if(st.th)[].forEach.call(document.querySelectorAll('[data-th]'),function(i){i.checked=st.th.indexOf(+i.dataset.th)>=0})}
+          else return syncSub();
+        });
+      });
+    }).catch(function(){}).then(setState);
+  }
   setState();
 
   function render(states,mids){
@@ -288,7 +330,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     a=(a||'').trim();
     if(!/^0x[0-9a-fA-F]{40}$/.test(a)){$('err').textContent='Enter a full 0x address, 42 characters.';return}
     if(!keepMaster)master=null;
-    user=a; fired={}; active=[]; n=0; $('addr').value=a;
+    user=a; fired={}; active=[]; n=0; $('addr').value=a; setState();
     try{localStorage.setItem('novard.addr',a)}catch(e){}
     try{var u=new URL(location.href);u.searchParams.set('a',a);history.replaceState(null,'',u)}catch(e){}
     $('positions').innerHTML='<div class="empty">Loading positions…</div>';$('liqs').innerHTML='<div class="empty">Loading fills…</div>';
