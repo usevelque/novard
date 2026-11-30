@@ -7,8 +7,15 @@
 <meta name="description" content="Paste any Hyperliquid address and see how far every position is from liquidation. Free, no wallet connect.">
 <meta property="og:title" content="Novard App | Hyperliquid Liquidation Monitor">
 <meta property="og:description" content="Paste any Hyperliquid address and see how far every position is from liquidation. Free, no wallet connect.">
-<meta property="og:image" content="../brand/og.jpg">
+<meta property="og:url" content="https://usevelque.github.io/novard/app/">
+<meta property="og:image" content="https://usevelque.github.io/novard/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@usenovard">
+<meta name="twitter:title" content="Novard App | Hyperliquid Liquidation Monitor">
+<meta name="twitter:description" content="Paste any Hyperliquid address and see how far every position is from liquidation. Free, no wallet connect.">
+<meta name="twitter:image" content="https://usevelque.github.io/novard/brand/og.jpg">
 <link rel="icon" href="../brand/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,6 +89,11 @@ td.mono{font-size:12px}
 footer{border-top:1px solid var(--b);margin-top:48px;padding:22px 0 30px;color:var(--d);font-size:12px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .hide{display:none!important}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.who .chip{font-family:"Geist Mono";font-size:12px;color:var(--m);background:var(--p);border:1px solid var(--b);border-radius:7px;padding:5px 9px;cursor:pointer}
+.who .chip.on{color:var(--t);border-color:var(--b2);background:var(--p2)}
+.who .chip:hover{color:var(--t)}
+.dex{font-family:"Geist Mono";font-size:10px;color:var(--d);border:1px solid var(--b2);border-radius:4px;padding:0 4px;margin-left:4px}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.hero h1{font-size:32px}}
 @media (max-width:560px){nav .opt{display:none}form.addr{flex-direction:column}form.addr input{flex:none;width:100%;font-size:13px}.btn{width:100%}.bar .btn{width:auto}.k .v{font-size:20px}th:nth-child(3),td:nth-child(3){display:none}}
 </style>
@@ -89,7 +101,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <body>
 <header><div class="wrap bar">
   <a class="logo" href="../"><img src="../brand/mark.png" alt="">Novard</a>
-  <nav><a class="opt" href="../">Home</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn sec" href="../" style="height:36px">Back to site</a></nav>
+  <nav><a class="opt" href="../">Home</a><a class="opt" href="../rules/">Rules</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn sec" href="../" style="height:36px">Back to site</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -105,6 +117,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </section>
 
   <section id="out" class="hide">
+    <div class="who" id="who"></div>
     <div class="grid">
       <div class="card k"><div class="l">Account value</div><div class="v" id="kAv">-</div><div class="s" id="kAvS">perps margin account</div></div>
       <div class="card k"><div class="l">Margin used</div><div class="v" id="kMu">-</div><div class="s" id="kMuS">-</div></div>
@@ -119,7 +132,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div id="positions"></div>
         </div>
         <div class="card" style="margin-top:12px">
-          <div class="ph"><div><div class="t">Recent Liquidations</div><div class="sub">From this address's latest fills on Hyperliquid</div></div></div>
+          <div class="ph"><div><div class="t">Recent Liquidations</div><div class="sub">From this address's fill history on Hyperliquid</div></div></div>
           <div id="liqs"></div>
         </div>
       </div>
@@ -139,6 +152,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <li><span>Holding counted</span><span>7-day minimum</span></li>
             <li><span>Weekly budget</span><span>10% of the pool</span></li>
             <li><span>Paid as</span><span>Half USDC, half coins</span></li>
+            <li><span>Full rules</span><span><a href="../rules/" style="color:var(--a)">Read the rules</a></span></li>
           </ul>
           <div style="padding:0 16px 16px"><button class="btn pri" disabled style="width:100%">Sign &amp; Claim</button><div class="note">Claims open when the coin launches on Montra. Follow <a href="https://x.com/usenovard" target="_blank" rel="noopener" style="color:var(--a)">@usenovard</a> for the contract address. Any address posted elsewhere is not ours.</div></div>
         </div>
@@ -179,18 +193,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   $('nbtn').onclick=function(){if('Notification' in window)Notification.requestPermission().then(setState)};
   setState();
 
-  function render(st,mids){
-    var ms=st.marginSummary||{}, av=+ms.accountValue||0, mu=+ms.totalMarginUsed||0;
+  function render(states,mids){
+    var av=0,mu=0,ps=[];
+    states.forEach(function(x){var ms=x.st.marginSummary||{};av+=+ms.accountValue||0;mu+=+ms.totalMarginUsed||0;
+      (x.st.assetPositions||[]).forEach(function(a){var p=a.position;if(p&&+p.szi!==0){p.__dex=x.dex;ps.push(p)}})});
     $('kAv').textContent=usd(av);
     $('kMu').textContent=usd(mu);
     $('kMuS').textContent=av>0?((mu/av)*100).toFixed(1)+'% of account':'-';
-    var ps=(st.assetPositions||[]).map(function(a){return a.position}).filter(function(p){return p&&+p.szi!==0});
     $('kN').textContent=ps.length;
     $('kNS').textContent=ps.length?ps.length===1?'1 perp position':ps.length+' perp positions':'nothing open';
     var rows=ps.map(function(p){
       var sz=+p.szi, side=sz>0?'Long':'Short', mark=+(mids&&mids[p.coin])||(+p.positionValue/Math.abs(sz)), liq=p.liquidationPx==null?null:+p.liquidationPx;
       var d=null; if(liq&&mark>0){d=sz>0?(mark-liq)/mark*100:(liq-mark)/mark*100; if(d<0)d=0}
-      return {coin:p.coin,side:side,lev:p.leverage&&p.leverage.value,type:p.leverage&&p.leverage.type,mark:mark,liq:liq,d:d,m:+p.marginUsed,pnl:+p.unrealizedPnl,val:+p.positionValue,entry:+p.entryPx};
+      return {dex:p.__dex,coin:p.coin,side:side,lev:p.leverage&&p.leverage.value,type:p.leverage&&p.leverage.type,mark:mark,liq:liq,d:d,m:+p.marginUsed,pnl:+p.unrealizedPnl,val:+p.positionValue,entry:+p.entryPx};
     }).sort(function(a,b){return (a.d==null?1e9:a.d)-(b.d==null?1e9:b.d)});
     var c=rows.filter(function(r){return r.d!=null})[0];
     $('kC').textContent=c?pct(c.d):'-';
@@ -199,7 +214,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     if(!rows.length){$('positions').innerHTML='<div class="empty">No open perp positions on this address right now.</div>'}
     else $('positions').innerHTML=rows.map(function(r){
       var w=r.d==null?100:Math.max(3,Math.min(100,r.d*3));
-      return '<div class="pos"><div><div class="nm">'+esc(r.coin)+' · '+r.side+(r.lev?' '+r.lev+'x':'')+(r.type==='isolated'?' <span class="sub">isolated</span>':'')+'</div>'+
+      return '<div class="pos"><div><div class="nm">'+esc(r.coin.replace(/^[a-z0-9]+:/,''))+(r.dex?'<span class="dex">'+esc(r.dex)+'</span>':'')+' · '+r.side+(r.lev?' '+r.lev+'x':'')+(r.type==='isolated'?' <span class="sub">isolated</span>':'')+'</div>'+
         '<div class="meta">mark '+px(r.mark)+' · liq '+(r.liq?px(r.liq):'none')+' · margin '+usd(r.m)+' · pnl <span style="color:'+(r.pnl<0?'var(--r)':'var(--a)')+'">'+usd(r.pnl)+'</span></div></div>'+
         '<span class="pill '+lvl(r.d)+'">'+(r.d==null?'no liq price':pct(r.d)+' to liq')+'</span>'+
         '<div class="track"><i style="width:'+w+'%;background:'+color(r.d)+'"></i></div></div>';
@@ -213,34 +228,71 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     });
     $('upd').textContent='Updated '+new Date().toLocaleTimeString()+' · every 5s';
   }
+  function allFills(u){
+    var start=Date.now()-365*864e5, got=[], pages=0;
+    function page(){return post({type:'userFillsByTime',user:u,startTime:start,aggregateByTime:false}).then(function(f){
+      f=f||[]; got=got.concat(f); pages++;
+      if(f.length>=2000&&pages<5){start=f[f.length-1].time+1;return page()} return got})}
+    return Promise.all([post({type:'userFills',user:u}),page().catch(function(){return []})]).then(function(r){
+      var seen={},out=[];r[0].concat(r[1]).forEach(function(f){var k=f.tid||(f.hash+f.time+f.sz);if(!seen[k]){seen[k]=1;out.push(f)}});return out});
+  }
   function renderLiqs(fills){
     var u=user.toLowerCase();
     var l=(fills||[]).filter(function(f){return f.liquidation&&(!f.liquidation.liquidatedUser||f.liquidation.liquidatedUser.toLowerCase()===u)});
     var byHash={};
     l.forEach(function(f){var k=f.coin+':'+Math.floor(f.time/60000);var g=byHash[k]||(byHash[k]={coin:f.coin,time:f.time,dir:f.dir,pnl:0,fee:0});g.pnl+=+f.closedPnl||0;g.fee+=+f.fee||0});
     var g=Object.keys(byHash).map(function(k){return byHash[k]}).sort(function(a,b){return b.time-a.time}).slice(0,8);
-    if(!g.length){$('liqs').innerHTML='<div class="empty">No liquidations in this address\'s recent fills.</div>';return}
+    if(!g.length){$('liqs').innerHTML='<div class="empty">No liquidations in this address\'s fill history.</div>';return}
     $('liqs').innerHTML='<table><tr><th>TIME</th><th>POSITION</th><th>LOST</th><th>30% BACK*</th></tr>'+g.map(function(x){
       var lost=Math.max(0,-(x.pnl)+x.fee);
       return '<tr><td class="mono">'+new Date(x.time).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(x.coin)+' <span class="sub">'+(/long/i.test(x.dir||'')?'long':/short/i.test(x.dir||'')?'short':'')+' liquidated</span></td><td class="mono">'+usd(lost)+'</td><td class="mono" style="color:var(--a)">'+usd(lost*0.3)+'</td></tr>';
     }).join('')+'</table><div class="note" style="padding:0 16px 14px">*What Novard would return at 30%, before the holding limit and the weekly budget. Cover starts with the coin, past liquidations are not paid.</div>';
   }
+  var dexes=null, active=[], n=0;
+  function loadDexes(){if(dexes)return Promise.resolve(dexes);return post({type:'perpDexs'}).then(function(d){dexes=(d||[]).filter(Boolean).map(function(x){return x.name});return dexes}).catch(function(){dexes=[];return dexes})}
   function tick(first){
-    if(!user||busy)return; busy=true;
-    Promise.all([post({type:'clearinghouseState',user:user}),post({type:'allMids'})]).then(function(r){
-      $('err').textContent='';$('out').classList.remove('hide');render(r[0],r[1]);
-      $('live').className='pill';
+    if(!user||busy)return; busy=true; var u=user, scan=first||(n++%12===0);
+    loadDexes().then(function(all){
+      var list=scan?all:active;
+      var jobs=[post({type:'clearinghouseState',user:u}),post({type:'allMids'})];
+      list.forEach(function(d){jobs.push(post({type:'clearinghouseState',user:u,dex:d}).then(function(st){return {dex:d,st:st}},function(){return null}))});
+      return Promise.all(jobs).then(function(r){
+        if(u!==user)return;
+        var extra=r.slice(2).filter(function(x){return x&&x.st&&(x.st.assetPositions||[]).length});
+        if(scan)active=extra.map(function(x){return x.dex});
+        var states=[{dex:'',st:r[0]}].concat(extra), mids=r[1]||{};
+        return Promise.all(extra.map(function(x){return post({type:'allMids',dex:x.dex}).catch(function(){return {}})})).then(function(ms){
+          ms.forEach(function(m){for(var k in m)mids[k]=m[k]});
+          $('err').textContent='';$('out').classList.remove('hide');render(states,mids);$('live').className='pill';
+        });
+      });
     }).catch(function(e){$('err').textContent='Could not reach Hyperliquid ('+e.message+'). Retrying.';$('live').className='pill w'}).then(function(){busy=false});
-    if(first)post({type:'userFills',user:user}).then(renderLiqs).catch(function(){$('liqs').innerHTML='<div class="empty">Could not load fills.</div>'});
+    if(first){
+      allFills(u).then(function(f){if(u===user)renderLiqs(f)}).catch(function(){$('liqs').innerHTML='<div class="empty">Could not load fills.</div>'});
+      post({type:'subAccounts',user:u}).then(function(s){if(u===user)renderWho(s)}).catch(function(){renderWho(null)});
+    }
   }
-  function start(a){
+  var master=null;
+  function renderWho(subs){
+    if(subs&&subs.length)master={addr:user,subs:subs};
+    var h='<span class="sub">Watching '+short(user)+'</span><button class="chip" id="copy" type="button">Copy link</button>';
+    if(master){
+      h+='<span class="sub" style="margin-left:6px">Account:</span><button class="chip'+(master.addr.toLowerCase()===user.toLowerCase()?' on':'')+'" data-a="'+master.addr+'" type="button">Main</button>';
+      master.subs.forEach(function(x){h+='<button class="chip'+(x.subAccountUser.toLowerCase()===user.toLowerCase()?' on':'')+'" data-a="'+x.subAccountUser+'" type="button">'+esc(x.name||short(x.subAccountUser))+'</button>'});
+    }
+    $('who').innerHTML=h;
+    $('copy').onclick=function(){var t=location.href;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('copy').textContent='Copied'},function(){prompt('Copy this link',t)});setTimeout(function(){var c=$('copy');if(c)c.textContent='Copy link'},1500)};
+    [].forEach.call(document.querySelectorAll('#who [data-a]'),function(b){b.onclick=function(){start(b.getAttribute('data-a'),true)}});
+  }
+  function start(a,keepMaster){
     a=(a||'').trim();
     if(!/^0x[0-9a-fA-F]{40}$/.test(a)){$('err').textContent='Enter a full 0x address, 42 characters.';return}
-    user=a; fired={}; $('addr').value=a;
+    if(!keepMaster)master=null;
+    user=a; fired={}; active=[]; n=0; $('addr').value=a;
     try{localStorage.setItem('novard.addr',a)}catch(e){}
     try{var u=new URL(location.href);u.searchParams.set('a',a);history.replaceState(null,'',u)}catch(e){}
     $('positions').innerHTML='<div class="empty">Loading positions…</div>';$('liqs').innerHTML='<div class="empty">Loading fills…</div>';
-    clearInterval(timer); tick(true); timer=setInterval(function(){if(!document.hidden||Notification.permission==='granted')tick(false)},5000);
+    clearInterval(timer); tick(true); timer=setInterval(function(){if(!document.hidden||(typeof Notification!=='undefined'&&Notification.permission==='granted'))tick(false)},5000);
   }
   $('f').onsubmit=function(e){e.preventDefault();start($('addr').value)};
   var q=null;try{q=new URL(location.href).searchParams.get('a')}catch(e){}
