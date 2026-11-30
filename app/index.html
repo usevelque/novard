@@ -207,7 +207,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     var on=ths();
     rows.forEach(function(r){
       if(r.d==null)return; var key=r.coin+r.side;
-      on.forEach(function(t){var k=key+':'+t; if(r.d<=t&&!fired[k]){fired[k]=1;notify(r.coin,r.side.toLowerCase(),r.d)} if(r.d>t+1)delete fired[k]});
+      var fresh=false;
+      on.forEach(function(t){var k=key+':'+t; if(r.d<=t&&!fired[k]){fired[k]=1;fresh=true} if(r.d>t+1)delete fired[k]});
+      if(fresh)notify(r.coin,r.side.toLowerCase(),r.d);
     });
     $('upd').textContent='Updated '+new Date().toLocaleTimeString()+' · every 5s';
   }
@@ -215,12 +217,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     var u=user.toLowerCase();
     var l=(fills||[]).filter(function(f){return f.liquidation&&(!f.liquidation.liquidatedUser||f.liquidation.liquidatedUser.toLowerCase()===u)});
     var byHash={};
-    l.forEach(function(f){var k=f.hash||f.time;var g=byHash[k]||(byHash[k]={coin:f.coin,time:f.time,dir:f.dir,pnl:0,fee:0});g.pnl+=+f.closedPnl||0;g.fee+=+f.fee||0});
+    l.forEach(function(f){var k=f.coin+':'+Math.floor(f.time/60000);var g=byHash[k]||(byHash[k]={coin:f.coin,time:f.time,dir:f.dir,pnl:0,fee:0});g.pnl+=+f.closedPnl||0;g.fee+=+f.fee||0});
     var g=Object.keys(byHash).map(function(k){return byHash[k]}).sort(function(a,b){return b.time-a.time}).slice(0,8);
     if(!g.length){$('liqs').innerHTML='<div class="empty">No liquidations in this address\'s recent fills.</div>';return}
     $('liqs').innerHTML='<table><tr><th>TIME</th><th>POSITION</th><th>LOST</th><th>30% BACK*</th></tr>'+g.map(function(x){
       var lost=Math.max(0,-(x.pnl)+x.fee);
-      return '<tr><td class="mono">'+new Date(x.time).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(x.coin)+' <span class="sub">'+esc(x.dir||'')+'</span></td><td class="mono">'+usd(lost)+'</td><td class="mono" style="color:var(--a)">'+usd(lost*0.3)+'</td></tr>';
+      return '<tr><td class="mono">'+new Date(x.time).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(x.coin)+' <span class="sub">'+(/long/i.test(x.dir||'')?'long':/short/i.test(x.dir||'')?'short':'')+' liquidated</span></td><td class="mono">'+usd(lost)+'</td><td class="mono" style="color:var(--a)">'+usd(lost*0.3)+'</td></tr>';
     }).join('')+'</table><div class="note" style="padding:0 16px 14px">*What Novard would return at 30%, before the holding limit and the weekly budget. Cover starts with the coin, past liquidations are not paid.</div>';
   }
   function tick(first){
