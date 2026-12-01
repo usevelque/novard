@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novard Docs | Monitor, alerts and cover</title>
+<meta name="description" content="Everything about Novard: the free Hyperliquid liquidation monitor, background alerts, how cover and payouts work, the pool, security and the public API.">
+<meta property="og:url" content="https://usenovard.fun/docs/">
+<meta property="og:title" content="Novard Docs">
+<meta property="og:description" content="The free Hyperliquid liquidation monitor, background alerts, cover, the pool and the public API, explained.">
+<meta property="og:image" content="https://usenovard.fun/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@usenovard">
+<meta name="twitter:image" content="https://usenovard.fun/brand/og.jpg">
+<link rel="icon" href="../brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090c;--p:#0e1217;--p2:#11161d;--b:#1e2631;--b2:#2c3747;--t:#f4f6f8;--m:#8b97a8;--d:#5b6778;--a:#4bbfe2;--ad:#0b2a33;--w:#f5a524;--wd:#2a1d06;--r:#f0566a;--rd:#2c0c12;--g:#3ccf91;--gd:#0a2a1d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:radial-gradient(90% 40% at 50% -10%,#0c1a20 0%,var(--bg) 60%) no-repeat,var(--bg);color:var(--t);font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:1.65}
+a{color:var(--a);text-decoration:none}
+a:hover{text-decoration:underline}
+.h{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.01em}
+.mono,code,pre{font-family:"Geist Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--b);position:sticky;top:0;background:rgba(7,9,12,.85);backdrop-filter:blur(10px);z-index:10}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;font-family:"Space Grotesk";font-weight:600;font-size:19px;color:var(--t)}
+.logo:hover{text-decoration:none}
+.logo img{width:24px;height:24px;border-radius:6px}
+.logo span{font-family:"Geist Mono";font-size:11px;font-weight:500;color:var(--a);background:var(--ad);border:1px solid #14475a;border-radius:6px;padding:2px 7px;margin-left:2px}
+nav{display:flex;align-items:center;gap:22px;font-size:14px}
+nav a{color:var(--m)}
+nav a:hover{color:var(--t);text-decoration:none}
+.btn{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:9px;font-weight:600;font-size:14px;background:var(--a);color:#04161c}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr) 190px;gap:44px;padding-top:36px;padding-bottom:20px}
+.side{position:sticky;top:88px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-right:6px;font-size:14px}
+.search{width:100%;height:36px;background:var(--p);border:1px solid var(--b);border-radius:9px;color:var(--t);padding:0 12px;font:inherit;font-size:13px;margin-bottom:18px;outline:none}
+.search:focus{border-color:#14475a}
+.grp{margin-bottom:18px}
+.grp .gt{font-family:"Geist Mono";font-size:11px;letter-spacing:.06em;color:var(--d);margin-bottom:6px}
+.grp a{display:block;color:var(--m);padding:4px 0 4px 10px;border-left:1px solid var(--b)}
+.grp a:hover{color:var(--t);text-decoration:none}
+.grp a.on{color:var(--a);border-left-color:var(--a)}
+.empty-s{color:var(--d);font-size:13px;display:none}
+.otp{position:sticky;top:88px;align-self:start;font-size:13px}
+.otp .gt{font-family:"Geist Mono";font-size:11px;letter-spacing:.06em;color:var(--d);margin-bottom:8px}
+.otp a{display:block;color:var(--m);padding:3px 0}
+.otp a:hover{color:var(--t);text-decoration:none}
+.otp .box{margin-top:22px;background:var(--p);border:1px solid var(--b);border-radius:12px;padding:14px}
+.otp .box p{font-size:13px;margin:6px 0 10px}
+.otp .box .btn{height:32px;font-size:13px;width:100%;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:"Geist Mono";font-size:11px;color:var(--a);background:var(--ad);border:1px solid #14475a;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.pill.w{color:var(--w);background:var(--wd);border-color:#4a3410}
+.pill.g{color:var(--g);background:var(--gd);border-color:#145a3d}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+h1{font-size:42px;line-height:1.08;margin:14px 0 12px}
+.lead{color:var(--m);max-width:700px;font-size:17px}
+.part{font-family:"Geist Mono";font-size:11px;letter-spacing:.08em;color:var(--a);margin:56px 0 -18px}
+section{padding:34px 0 4px;border-top:1px solid var(--b);margin-top:34px;scroll-margin-top:84px}
+.part+section{border-top:0}
+h2{font-size:26px;margin-bottom:12px}
+h2 a.anchor{color:var(--d);font-size:18px;margin-left:8px;opacity:0;transition:opacity .15s}
+h2:hover a.anchor{opacity:1}
+h3{font-size:17px;margin:22px 0 8px}
+p{color:var(--m);max-width:740px;margin-bottom:12px}
+p b,li b,td b{color:var(--t);font-weight:500}
+ul.dots{list-style:none;max-width:740px;margin:6px 0 14px}
+ul.dots li{color:var(--m);padding:5px 0 5px 18px;position:relative}
+ul.dots li:before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;border-radius:2px;background:var(--a)}
+code{font-size:13px;color:var(--t);background:var(--p2);border:1px solid var(--b);border-radius:5px;padding:1px 5px}
+.code{position:relative;max-width:760px;margin:12px 0 16px}
+.code pre{background:#0a0e13;border:1px solid var(--b);border-radius:12px;padding:16px 18px;overflow:auto;font-size:13px;line-height:1.7;color:#c9d3df}
+.code .lang{position:absolute;top:10px;left:16px;font-family:"Geist Mono";font-size:10px;letter-spacing:.06em;color:var(--d)}
+.code pre{padding-top:30px}
+.code button{position:absolute;top:8px;right:8px;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--b2);background:var(--p2);color:var(--m);font:500 12px Geist,sans-serif;cursor:pointer}
+.code button:hover{color:var(--t)}
+.c-k{color:#4bbfe2}.c-s{color:#9fe0b8}.c-c{color:#5b6778}.c-n{color:#f5c26b}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 10px;max-width:880px}
+.cards.two{grid-template-columns:repeat(2,1fr)}
+.cards.four{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:16px}
+a.card{display:block;color:inherit;transition:border-color .15s}
+a.card:hover{border-color:#14475a;text-decoration:none}
+.card .k{font-family:"Geist Mono";font-size:11px;color:var(--a);letter-spacing:.04em}
+.card .v{font-family:"Space Grotesk";font-weight:600;font-size:20px;margin:6px 0 4px;color:var(--t)}
+.card .s{font-size:13px;color:var(--m)}
+ol.steps{counter-reset:s;list-style:none;margin:10px 0 10px;max-width:740px}
+ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-top:1px solid #161c24;color:var(--m)}
+ol.steps li:first-child{border-top:0}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:8px;background:var(--p2);border:1px solid var(--b2);font-family:"Geist Mono";font-size:12px;color:var(--a);display:flex;align-items:center;justify-content:center}
+.tbl{max-width:760px;overflow:auto;margin:12px 0 16px;border:1px solid var(--b);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:"Geist Mono";font-size:11px;letter-spacing:.05em;color:var(--d);text-align:left;font-weight:500;padding:10px 14px;background:var(--p);border-bottom:1px solid var(--b)}
+td{padding:10px 14px;border-top:1px solid #161c24;color:var(--m);vertical-align:top}
+tr:first-child td{border-top:0}
+td code{white-space:nowrap}
+.note{background:var(--p);border:1px solid var(--b);border-left:3px solid var(--a);border-radius:10px;padding:13px 16px;margin:14px 0;max-width:740px;color:var(--m);font-size:14px}
+.note.w{border-left-color:var(--w)}
+.note.r{border-left-color:var(--r)}
+.note b{color:var(--t);font-weight:500}
+.meter{display:flex;gap:6px;max-width:740px;margin:14px 0 6px}
+.meter div{flex:1;border-radius:10px;padding:12px 14px;border:1px solid var(--b);background:var(--p)}
+.meter .v{font-family:"Space Grotesk";font-weight:600;font-size:18px}
+.meter .s{font-size:12px;color:var(--m)}
+.faq dt{color:var(--t);font-weight:500;margin-top:16px}
+.faq dd{color:var(--m);max-width:740px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;max-width:760px}
+.pager a{flex:1;border:1px solid var(--b);border-radius:12px;padding:14px 16px;color:var(--m);font-size:13px}
+.pager a b{display:block;color:var(--t);font-size:15px;font-weight:500;margin-top:2px}
+.pager a:hover{border-color:#14475a;text-decoration:none}
+.pager a.r{text-align:right}
+footer{border-top:1px solid var(--b);margin-top:56px;padding:22px 0 30px;color:var(--d);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mtoc{display:none}
+mark{background:var(--ad);color:var(--t);border-radius:3px;padding:0 2px}
+@media (max-width:1180px){.layout{grid-template-columns:220px minmax(0,1fr)}.otp{display:none}}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:20px}
+  .side{display:none}
+  .mtoc{display:block;margin-bottom:10px}
+  .mtoc summary{list-style:none;cursor:pointer;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--p);border:1px solid var(--b);border-radius:10px;color:var(--t);font-size:14px}
+  .mtoc summary::-webkit-details-marker{display:none}
+  .mtoc[open] summary{border-radius:10px 10px 0 0}
+  .mtoc .in{border:1px solid var(--b);border-top:0;border-radius:0 0 10px 10px;padding:12px 14px;max-height:60vh;overflow:auto}
+  .cards,.cards.two,.cards.four{grid-template-columns:1fr}
+  .meter{flex-direction:column}
+  h1{font-size:32px}
+}
+@media (max-width:560px){nav .opt{display:none}.pager{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo" href="../"><img src="../brand/mark.png" alt="">Novard<span>docs</span></a>
+  <nav><a class="opt" href="../">Home</a><a class="opt" href="../rules/">Rules</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn" href="../app/">Launch app</a></nav>
+</div></header>
+
+<div class="wrap layout">
+  <aside class="side" id="side">
+    <input class="search" id="q" type="search" placeholder="Search docs" autocomplete="off" aria-label="Search docs">
+    <div id="navlist"></div>
+    <div class="empty-s" id="nores">Nothing found. Try "alerts", "pool" or "claim".</div>
+  </aside>
+
+  <main id="main">
+    <details class="mtoc" id="mtoc"><summary>Contents <span class="mono" style="color:var(--d);font-size:12px">tap to open</span></summary><div class="in" id="mlist"></div></details>
+
+    <span class="pill g"><i></i>Monitor and alerts are live</span> <span class="pill w">Cover opens with the coin</span>
+    <h1 class="h">Novard documentation</h1>
+    <p class="lead">Novard watches your Hyperliquid positions, warns you before a liquidation and, once the coin is live, pays part of the loss back from a pool funded by every trade of the coin. This is the full manual.</p>
+
+    <div class="part" data-group="Getting started">GETTING STARTED</div>
+
+    <section id="overview" data-title="Overview">
+      <h2 class="h">Overview<a class="anchor" href="#overview">#</a></h2>
+      <p>Novard has three parts. Two of them work today for any Hyperliquid address, the third opens when the coin launches on Montra.</p>
+      <div class="cards">
+        <a class="card" href="#dashboard"><div class="k">LIVE</div><div class="v">Risk monitor</div><div class="s">Every open position, its liquidation price and how far away it is. Refreshes every 5 seconds.</div></a>
+        <a class="card" href="#alerts"><div class="k">LIVE</div><div class="v">Alerts</div><div class="s">Browser notifications at 10%, 5% and 2% from liquidation, even with the site closed.</div></a>
+        <a class="card" href="#cover"><div class="k" style="color:var(--w)">AT LAUNCH</div><div class="v">Cover</div><div class="s">Hold Novard for 7 days and get 30% of a liquidation loss back, within fixed limits.</div></a>
+      </div>
+      <p>Nothing here asks you to connect a wallet. The monitor reads Hyperliquid's public data by address, the same data any block explorer shows.</p>
+    </section>
+
+    <section id="quickstart" data-title="Quickstart">
+      <h2 class="h">Quickstart<a class="anchor" href="#quickstart">#</a></h2>
+      <ol class="steps">
+        <li><b>Open the app</b> at <a href="../app/">usenovard.fun/app</a>.</li>
+        <li><b>Paste a Hyperliquid address</b> (it starts with <code>0x</code>) and press <b>Watch address</b>. Your positions appear in a second or two.</li>
+        <li><b>Check the closest position.</b> The card <b>Closest to liquidation</b> shows how far the riskiest one is.</li>
+        <li><b>Press Turn on alerts</b> and allow notifications. From now on the server watches the address for you, every minute.</li>
+      </ol>
+      <p>Want to send the view to a friend or open it on your phone? Press <b>Copy link</b>, the address travels in the link as <code>?a=0x…</code>.</p>
+      <div class="code"><span class="lang">LINK</span><button type="button" data-copy>Copy</button><pre>https://usenovard.fun/app/?a=0xYourHyperliquidAddress</pre></div>
+    </section>
+
+    <div class="part" data-group="Risk monitor">RISK MONITOR</div>
+
+    <section id="dashboard" data-title="Reading the dashboard">
+      <h2 class="h">Reading the dashboard<a class="anchor" href="#dashboard">#</a></h2>
+      <p>Four cards sit on top. They summarise the perp margin account of the watched address.</p>
+      <div class="tbl"><table>
+        <tr><th>CARD</th><th>WHAT IT MEANS</th></tr>
+        <tr><td><b>Account value</b></td><td>Total value of the perps margin account, including unrealized PnL.</td></tr>
+        <tr><td><b>Margin used</b></td><td>Margin locked by open positions, and its share of the account value.</td></tr>
+        <tr><td><b>Open positions</b></td><td>How many perp positions are open across the main exchange and HIP-3 markets.</td></tr>
+        <tr><td><b>Closest to liquidation</b></td><td>Distance of the riskiest position to its liquidation price, with the coin, side and price.</td></tr>
+      </table></div>
+      <p>The page refreshes every <b>5 seconds</b> while it is open. The time of the last refresh is shown under the positions.</p>
+    </section>
+
+    <section id="distance" data-title="Distance to liquidation">
+      <h2 class="h">Distance to liquidation<a class="anchor" href="#distance">#</a></h2>
+      <p>Every number on the page and every alert uses the same measure: how far the price has to move, in percent, before the position is liquidated.</p>
+      <div class="code"><span class="lang">FORMULA</span><button type="button" data-copy>Copy</button><pre><span class="c-c">// long: price has to fall</span>
+distance = (mark <span class="c-k">-</span> liquidationPrice) <span class="c-k">/</span> mark <span class="c-k">×</span> <span class="c-n">100</span>
+
+<span class="c-c">// short: price has to rise</span>
+distance = (liquidationPrice <span class="c-k">-</span> mark) <span class="c-k">/</span> mark <span class="c-k">×</span> <span class="c-n">100</span></pre></div>
+      <p>The mark is Hyperliquid's mid price for the coin. The liquidation price comes from Hyperliquid itself, so it already accounts for your leverage, margin mode and the rest of the account.</p>
+      <div class="meter">
+        <div><div class="v" style="color:var(--a)">10%+</div><div class="s">Comfortable. Shown in blue.</div></div>
+        <div style="border-color:#4a3410"><div class="v" style="color:var(--w)">5 to 10%</div><div class="s">Watch it. Shown in amber.</div></div>
+        <div style="border-color:#4a1a22"><div class="v" style="color:var(--r)">Under 5%</div><div class="s">One candle away. Shown in red.</div></div>
+      </div>
+      <div class="note"><b>Example.</b> ETH long, mark $3,000, liquidation at $2,760. Distance is (3,000 − 2,760) / 3,000 = <b>8%</b>, so it shows amber and fires the 10% alert.</div>
+      <p>A position with <b>no liq price</b> cannot be liquidated at current prices, usually because the account holds far more margin than the position needs.</p>
+    </section>
+
+    <section id="positions" data-title="Positions">
+      <h2 class="h">Positions<a class="anchor" href="#positions">#</a></h2>
+      <p>Positions are sorted by distance, the riskiest first. Each row shows the coin, side, leverage, margin mode, mark, liquidation price, margin and unrealized PnL, plus a bar that empties as the position gets closer to liquidation.</p>
+      <ul class="dots">
+        <li><b>Cross and isolated.</b> Isolated positions are tagged. Their liquidation price depends only on their own margin.</li>
+        <li><b>HIP-3 markets.</b> Positions on builder-deployed perp markets carry the name of their exchange in a badge. The monitor looks for them on all HIP-3 exchanges on the first load and about once a minute after that.</li>
+        <li><b>Spot balances</b> are not shown, they cannot be liquidated.</li>
+      </ul>
+    </section>
+
+    <section id="liquidations" data-title="Recent liquidations">
+      <h2 class="h">Recent liquidations<a class="anchor" href="#liquidations">#</a></h2>
+      <p>Below the positions the monitor lists the last liquidations of the address, up to eight, from up to a year of fill history.</p>
+      <ul class="dots">
+        <li><b>What counts.</b> Only fills that Hyperliquid marks as a liquidation of this address. Closing at a loss by hand is not a liquidation.</li>
+        <li><b>Grouping.</b> A liquidation is often split into many fills. Fills of the same coin within the same minute are shown as one row.</li>
+        <li><b>Lost</b> is the realized loss of those fills plus the fees paid on them.</li>
+        <li><b>30% back</b> is what Novard would return before the holding limit and the weekly budget. It is an illustration: cover starts with the coin and past liquidations are not paid.</li>
+      </ul>
+    </section>
+
+    <section id="accounts" data-title="Sub-accounts and links">
+      <h2 class="h">Sub-accounts and links<a class="anchor" href="#accounts">#</a></h2>
+      <p>If the address has Hyperliquid sub-accounts, chips with their names appear above the dashboard. Click one to switch to it, click <b>Main</b> to go back. Each sub-account is a separate address with its own margin, so watch the one you trade on.</p>
+      <p>The last watched address is remembered in this browser only. Nothing is sent anywhere until you turn on alerts.</p>
+    </section>
+
+    <div class="part" data-group="Alerts">ALERTS</div>
+
+    <section id="alerts" data-title="Turning on alerts">
+      <h2 class="h">Turning on alerts<a class="anchor" href="#alerts">#</a></h2>
+      <ol class="steps">
+        <li><b>Watch an address</b> in the app.</li>
+        <li><b>Press Turn on alerts</b> in the Alerts card.</li>
+        <li><b>Allow notifications</b> when the browser asks. The card switches to <b>On</b>.</li>
+      </ol>
+      <p>Alerts are tied to this browser on this device. Turn them on in every browser where you want them. One browser watches one address: open another address and the card offers <b>Move alerts to this address</b>.</p>
+      <p>To stop, press <b>Turn off alerts</b>. That deletes your subscription from the server at once.</p>
+    </section>
+
+    <section id="thresholds" data-title="Thresholds">
+      <h2 class="h">Thresholds<a class="anchor" href="#thresholds">#</a></h2>
+      <p>Alerts fire at <b>10%</b>, <b>5%</b> and <b>2%</b> from liquidation, separately for each position.</p>
+      <ul class="dots">
+        <li><b>Once per crossing.</b> Each threshold fires once when the position crosses it, not every minute while it stays there.</li>
+        <li><b>Re-armed with a buffer.</b> A threshold fires again only after the position moves back more than one point above it, so a price wobbling around 5% does not spam you.</li>
+        <li><b>Worst first.</b> If several positions cross at once, you get one alert about the closest one.</li>
+      </ul>
+      <div class="code"><span class="lang">WHAT AN ALERT LOOKS LIKE</span><button type="button" data-copy>Copy</button><pre>Novard: BTC long is 4.2% from liquidation
+Address 0x07e9…30ba. Liquidation at 58047.9. Add margin or cut size on Hyperliquid.</pre></div>
+      <p>Clicking the notification opens the monitor on that address.</p>
+    </section>
+
+    <section id="delivery" data-title="How delivery works">
+      <h2 class="h">How delivery works<a class="anchor" href="#delivery">#</a></h2>
+      <p>Alerts reach you with the site closed because the watching happens on a server, not in your tab.</p>
+      <ol class="steps">
+        <li><b>Your browser creates a push subscription</b>, an anonymous address only your browser's push service can deliver to.</li>
+        <li><b>The Novard alert server stores it</b> next to the address you watch and your thresholds.</li>
+        <li><b>Every minute the server reads Hyperliquid</b> for every watched address and computes the distances.</li>
+        <li><b>When a threshold is crossed</b> it sends an empty push. Your browser wakes up, fetches the text of the alert from the server and shows it.</li>
+      </ol>
+      <p>The push itself carries no data, so the push service never sees your address or your positions.</p>
+      <div class="note w"><b>A minute, not a second.</b> Server checks run once a minute. A position that drops from 12% to zero in one candle can be liquidated before the alert arrives. Use alerts as a warning, not as a stop loss.</div>
+    </section>
+
+    <section id="browsers" data-title="Supported browsers">
+      <h2 class="h">Supported browsers<a class="anchor" href="#browsers">#</a></h2>
+      <div class="tbl"><table>
+        <tr><th>BROWSER</th><th>STATUS</th></tr>
+        <tr><td><b>Chrome, Edge, Opera</b> on desktop and Android</td><td>Supported.</td></tr>
+        <tr><td><b>Firefox</b> on desktop and Android</td><td>Supported.</td></tr>
+        <tr><td><b>Brave</b></td><td>Turn on <i>Use Google services for push messaging</i> in Settings, Privacy and security, then reload.</td></tr>
+        <tr><td><b>Safari</b> on macOS 13+</td><td>Supported.</td></tr>
+        <tr><td><b>Safari on iPhone and iPad</b>, iOS 16.4+</td><td>Apple only allows web push for apps on the Home Screen. Open the app, tap Share, then <i>Add to Home Screen</i>, launch Novard from the new icon and turn alerts on there.</td></tr>
+      </table></div>
+    </section>
+
+    <section id="troubleshooting" data-title="Troubleshooting">
+      <h2 class="h">Troubleshooting<a class="anchor" href="#troubleshooting">#</a></h2>
+      <dl class="faq">
+        <dt>The button says notifications are blocked.</dt>
+        <dd>You denied the permission earlier. Click the icon left of the address bar, set Notifications to Allow, reload the page and press Turn on alerts again.</dd>
+        <dt>Alerts are on, but nothing arrives.</dt>
+        <dd>Check that the operating system lets the browser show notifications: Focus mode on Windows, Focus or Do Not Disturb on macOS, and per-app notification settings on Android. On Brave, see the setting above.</dd>
+        <dt>I got one alert and then silence, although the position is still close.</dt>
+        <dd>That is by design: each threshold fires once per crossing. The next alert comes at the next threshold.</dd>
+        <dt>I changed browsers or cleared site data.</dt>
+        <dd>The subscription belongs to the old browser profile. Turn alerts on again in the new one. Old subscriptions are removed automatically once the push service reports them gone.</dd>
+      </dl>
+    </section>
+
+    <section id="privacy" data-title="Privacy">
+      <h2 class="h">Privacy<a class="anchor" href="#privacy">#</a></h2>
+      <p>Novard has no accounts, no wallet connect, no email and no tracking cookies. The alert server keeps one row per browser that turned alerts on:</p>
+      <div class="tbl"><table>
+        <tr><th>STORED</th><th>WHY</th></tr>
+        <tr><td><b>Push subscription</b></td><td>To deliver the alert to your browser.</td></tr>
+        <tr><td><b>Watched address</b></td><td>To read its positions. It is public data on Hyperliquid anyway.</td></tr>
+        <tr><td><b>Thresholds and which ones fired</b></td><td>So each threshold fires once per crossing.</td></tr>
+        <tr><td><b>Text of the last alert</b></td><td>So your browser can fetch it when the empty push arrives.</td></tr>
+      </table></div>
+      <p>Turn off alerts and the row is deleted.</p>
+    </section>
+
+    <div class="part" data-group="Cover">COVER</div>
+
+    <section id="cover" data-title="How cover works">
+      <h2 class="h">How cover works<a class="anchor" href="#cover">#</a></h2>
+      <p>Holding the coin is the whole premium. If Hyperliquid liquidates you while you hold, you can claim part of the loss back from the payout pool.</p>
+      <div class="cards">
+        <div class="card"><div class="k">REFUND</div><div class="v">30%</div><div class="s">of what the liquidation cost you</div></div>
+        <div class="card"><div class="k">LIMIT</div><div class="v">25%</div><div class="s">of the value of your Novard</div></div>
+        <div class="card"><div class="k">CAP</div><div class="v">2%</div><div class="s">of the pool per claim</div></div>
+      </div>
+      <p>Your claim is the smallest of the three. The full math with two worked examples lives in the <a href="../rules/#math">rules</a>.</p>
+    </section>
+
+    <section id="eligibility" data-title="Eligibility">
+      <h2 class="h">Eligibility<a class="anchor" href="#eligibility">#</a></h2>
+      <ul class="dots">
+        <li><b>Hold for 7 days.</b> Coverage counts the lowest balance of your wallet over the 7 days before the liquidation, priced at the 7-day average. Buying right before a liquidation adds nothing.</li>
+        <li><b>Same wallet.</b> The coin has to sit in the same address that traded on Hyperliquid. Both chains use the same EVM key, so one signature proves it.</li>
+        <li><b>Minimums.</b> At least <b>$100 lost</b> and a holding of at least <b>$50</b>.</li>
+        <li><b>A real liquidation.</b> Only fills Hyperliquid marks as liquidations. Sub-account liquidations count for the main wallet.</li>
+        <li><b>One claim</b> per wallet per weekly epoch.</li>
+      </ul>
+    </section>
+
+    <section id="claims" data-title="Filing a claim">
+      <h2 class="h">Filing a claim <span class="pill w">At launch</span><a class="anchor" href="#claims">#</a></h2>
+      <ol class="steps">
+        <li><b>Open the app</b> on the liquidated address. The liquidation is already in Recent liquidations with its loss counted.</li>
+        <li><b>Press Sign &amp; Claim.</b> Your wallet asks for a signature. It is a plain message, it cannot move funds and costs no gas.</li>
+        <li><b>The claim bot checks Hyperliquid's fills</b> and your 7-day holding, then adds the claim to the public log.</li>
+        <li><b>At the end of the epoch</b> every verified claim is paid from the weekly budget.</li>
+      </ol>
+      <div class="note r"><b>Never approve spending.</b> Claiming is a signature only. A site that asks you to approve tokens or send funds to claim is not Novard.</div>
+    </section>
+
+    <section id="timeline" data-title="Epochs and payout">
+      <h2 class="h">Epochs and payout<a class="anchor" href="#timeline">#</a></h2>
+      <p>An epoch runs <b>Monday 00:00 to Sunday 23:59 UTC</b>. Its budget is <b>10% of the pool</b> at the start of the week.</p>
+      <ul class="dots">
+        <li>If all verified claims fit the budget, everyone is paid in full.</li>
+        <li>If they don't, the budget is split pro-rata and everyone gets the same share of their claim.</li>
+        <li>Half of each payout arrives in <b>USDC</b> on Elysium. For the other half the pool buys Novard on the market, unlocked to you after <b>30 days</b>.</li>
+      </ul>
+      <p>Even ten bad weeks in a row leave about a third of the pool, so cover never stops overnight.</p>
+    </section>
+
+    <div class="part" data-group="Pool and coin">POOL AND COIN</div>
+
+    <section id="pool" data-title="The payout pool">
+      <h2 class="h">The payout pool<a class="anchor" href="#pool">#</a></h2>
+      <p>The coin launches on <b>Montra</b>, a launchpad on Elysium. Montra pays a creator fee on every trade of the coin, and <b>all of it goes to the pool</b>. The team takes none. More volume means a thicker pool, without any starting capital.</p>
+      <p>The pool holds <b>USDC on Elysium</b>, so payouts don't move with the price of the coin. Fees that arrive in HYPE are swapped once a week, before the epoch closes. The live balance will be shown in the app and on the site after launch.</p>
+    </section>
+
+    <section id="links" data-title="Official links">
+      <h2 class="h">Official links<a class="anchor" href="#links">#</a></h2>
+      <div class="tbl"><table>
+        <tr><th>WHAT</th><th>WHERE</th></tr>
+        <tr><td><b>Website</b></td><td><a href="https://usenovard.fun">usenovard.fun</a></td></tr>
+        <tr><td><b>App</b></td><td><a href="../app/">usenovard.fun/app</a></td></tr>
+        <tr><td><b>X</b></td><td><a href="https://x.com/usenovard" target="_blank" rel="noopener">@usenovard</a></td></tr>
+        <tr><td><b>Contract address</b></td><td>Posted only on @usenovard at launch.</td></tr>
+      </table></div>
+      <div class="note w"><b>No Telegram, no Discord.</b> Novard has no group chats and never DMs first. Any contract address, airdrop or support account outside the links above is not ours.</div>
+    </section>
+
+    <div class="part" data-group="Trust">TRUST</div>
+
+    <section id="security" data-title="Security model">
+      <h2 class="h">Security model<a class="anchor" href="#security">#</a></h2>
+      <p>Contracts on Elysium can't read Hyperliquid positions yet, so in version one a bot confirms liquidations. Four guards keep it honest:</p>
+      <div class="cards two">
+        <div class="card"><div class="k">MULTISIG</div><div class="v">2 of 3 keys</div><div class="s">No single key can move the pool. Every payout needs two signers.</div></div>
+        <div class="card"><div class="k">LOG</div><div class="v">Public claim log</div><div class="s">Every claim links to its Hyperliquid fills and is published before it is paid.</div></div>
+        <div class="card"><div class="k">LIMITS</div><div class="v">10% a week</div><div class="s">At most a tenth of the pool can leave in an epoch, however bad the market gets.</div></div>
+        <div class="card"><div class="k">NEXT</div><div class="v">Checks onchain</div><div class="s">When Elysium reads Hyperliquid directly, the claim check moves into the contract.</div></div>
+      </div>
+    </section>
+
+    <section id="risks" data-title="Limits and risks">
+      <h2 class="h">Limits and risks<a class="anchor" href="#risks">#</a></h2>
+      <div class="note w">Novard is not insurance. Payouts follow fixed rules and depend on what is in the pool. The pool can run down to zero, never below.</div>
+      <ul class="dots">
+        <li><b>Thin pool at the start.</b> The balance is public and payouts grow with it.</li>
+        <li><b>Farming.</b> Someone could get liquidated on purpose with a hedge elsewhere. The 25% holding limit, the 30-day lock on half the payout and the shared weekly budget make it a poor trade.</li>
+        <li><b>Data delays.</b> The monitor and alerts depend on Hyperliquid's public API. If it is slow or down, so are they.</li>
+      </ul>
+    </section>
+
+    <div class="part" data-group="Developers">DEVELOPERS</div>
+
+    <section id="data" data-title="Data sources">
+      <h2 class="h">Data sources<a class="anchor" href="#data">#</a></h2>
+      <p>Everything the monitor shows comes from Hyperliquid's public info endpoint. You can reproduce any number yourself:</p>
+      <div class="code"><span class="lang">SHELL</span><button type="button" data-copy>Copy</button><pre>curl -s https://api.hyperliquid.xyz/info \
+  -H <span class="c-s">'Content-Type: application/json'</span> \
+  -d <span class="c-s">'{"type":"clearinghouseState","user":"0xYourAddress"}'</span></pre></div>
+      <div class="tbl"><table>
+        <tr><th>REQUEST TYPE</th><th>USED FOR</th></tr>
+        <tr><td><code>clearinghouseState</code></td><td>Positions, liquidation prices, margin and account value. Called once per HIP-3 exchange with <code>dex</code>.</td></tr>
+        <tr><td><code>allMids</code></td><td>Mark prices for the distance.</td></tr>
+        <tr><td><code>perpDexs</code></td><td>The list of HIP-3 exchanges to scan.</td></tr>
+        <tr><td><code>userFills</code>, <code>userFillsByTime</code></td><td>Fill history for recent liquidations.</td></tr>
+        <tr><td><code>subAccounts</code></td><td>Sub-account chips.</td></tr>
+      </table></div>
+    </section>
+
+    <section id="api" data-title="Alerts API">
+      <h2 class="h">Alerts API<a class="anchor" href="#api">#</a></h2>
+      <p>The alert server is a small public service at <code>https://novard-alerts.novard.workers.dev</code>. The app uses it, and you can use it from your own front end. Requests and responses are JSON.</p>
+      <div class="tbl"><table>
+        <tr><th>ENDPOINT</th><th>WHAT IT DOES</th></tr>
+        <tr><td><code>GET /vapid</code></td><td>Public VAPID key for <code>pushManager.subscribe</code>.</td></tr>
+        <tr><td><code>POST /sub</code></td><td>Saves a subscription: <code>{sub, address, th}</code>. <code>th</code> is any of <code>[10,5,2]</code>.</td></tr>
+        <tr><td><code>POST /status</code></td><td><code>{endpoint}</code> returns whether alerts are on and for which address.</td></tr>
+        <tr><td><code>POST /unsub</code></td><td><code>{endpoint}</code> deletes the subscription.</td></tr>
+        <tr><td><code>GET /msg?e=</code></td><td>Text of the last alert for a subscription, read by the service worker.</td></tr>
+      </table></div>
+      <div class="code"><span class="lang">JAVASCRIPT</span><button type="button" data-copy>Copy</button><pre><span class="c-k">const</span> API = <span class="c-s">'https://novard-alerts.novard.workers.dev'</span>
+<span class="c-k">const</span> { key } = <span class="c-k">await</span> (<span class="c-k">await</span> fetch(API + <span class="c-s">'/vapid'</span>)).json()
+<span class="c-k">const</span> reg = <span class="c-k">await</span> navigator.serviceWorker.register(<span class="c-s">'sw.js'</span>)
+<span class="c-k">const</span> sub = <span class="c-k">await</span> reg.pushManager.subscribe({ userVisibleOnly: <span class="c-n">true</span>, applicationServerKey: key })
+<span class="c-k">await</span> fetch(API + <span class="c-s">'/sub'</span>, {
+  method: <span class="c-s">'POST'</span>,
+  headers: { <span class="c-s">'Content-Type'</span>: <span class="c-s">'application/json'</span> },
+  body: JSON.stringify({ sub, address: <span class="c-s">'0xYourAddress'</span>, th: [<span class="c-n">10</span>, <span class="c-n">5</span>, <span class="c-n">2</span>] })
+})</pre></div>
+      <p>Browsers only accept requests from allowed origins. If you build on the API from another domain, ask on <a href="https://x.com/usenovard" target="_blank" rel="noopener">X</a> to have it added.</p>
+    </section>
+
+    <div class="part" data-group="Reference">REFERENCE</div>
+
+    <section id="glossary" data-title="Glossary">
+      <h2 class="h">Glossary<a class="anchor" href="#glossary">#</a></h2>
+      <dl class="faq">
+        <dt>Liquidation price</dt><dd>The mark price at which Hyperliquid closes your position because the margin no longer covers it.</dd>
+        <dt>Mark price</dt><dd>The reference price Hyperliquid uses for margin and liquidations. The monitor uses the mid price.</dd>
+        <dt>Cross and isolated margin</dt><dd>Cross shares the account's margin across positions, isolated gives one position its own margin.</dd>
+        <dt>HIP-3</dt><dd>Hyperliquid's standard for perp markets deployed by builders, each on its own exchange.</dd>
+        <dt>Epoch</dt><dd>One week of claims, Monday to Sunday UTC, paid from 10% of the pool.</dd>
+        <dt>Creator fee</dt><dd>The share of every trade of the coin that Montra pays to the coin's creator. For Novard it goes to the pool.</dd>
+        <dt>Pro-rata</dt><dd>Split in proportion: when claims exceed the budget, everyone gets the same percentage of their claim.</dd>
+      </dl>
+    </section>
+
+    <section id="changelog" data-title="Changelog">
+      <h2 class="h">Changelog<a class="anchor" href="#changelog">#</a></h2>
+      <div class="tbl"><table>
+        <tr><th>WHEN</th><th>WHAT SHIPPED</th></tr>
+        <tr><td class="mono">Dec 2026</td><td><b>Background alerts.</b> A server now watches addresses every minute and alerts arrive with the site closed. New domain, usenovard.fun, and these docs.</td></tr>
+        <tr><td class="mono">Nov 2026</td><td><b>Risk monitor.</b> Positions, distance to liquidation, recent liquidations, sub-accounts and HIP-3 markets. Payout rules published.</td></tr>
+        <tr><td class="mono">Next</td><td><b>Coin and cover.</b> Launch on Montra, payout pool, claim bot, public claim log.</td></tr>
+      </table></div>
+    </section>
+
+    <div class="pager"><a href="../app/">Try it<b>Open the risk monitor</b></a><a class="r" href="../rules/">Read next<b>Payout rules in full</b></a></div>
+  </main>
+
+  <aside class="otp">
+    <div class="gt">ON THIS PAGE</div>
+    <div id="otp"></div>
+    <div class="box"><span class="pill g"><i></i>Live</span><p>Watch any Hyperliquid address for free, no wallet connect.</p><a class="btn" href="../app/">Launch app</a></div>
+  </aside>
+</div>
+
+<footer><div class="wrap"><span>© 2026 Novard</span><span>Novard is not insurance. Payouts follow fixed rules and depend on the pool balance.</span></div></footer>
+
+<script>
+(function(){
+  var secs=[].slice.call(document.querySelectorAll('main section'));
+  var groups=[], cur=null;
+  [].forEach.call(document.querySelectorAll('main .part, main section'),function(el){
+    if(el.classList.contains('part')){cur={name:el.getAttribute('data-group'),items:[]};groups.push(cur)}
+    else{if(!cur){cur={name:'Getting started',items:[]};groups.push(cur)}cur.items.push(el)}
+  });
+  function build(target){
+    target.innerHTML=groups.map(function(g){
+      return '<div class="grp"><div class="gt">'+g.name.toUpperCase()+'</div>'+g.items.map(function(s){
+        return '<a href="#'+s.id+'" data-id="'+s.id+'">'+s.getAttribute('data-title')+'</a>'}).join('')+'</div>'}).join('');
+  }
+  build(document.getElementById('navlist'));build(document.getElementById('mlist'));
+  document.getElementById('mlist').addEventListener('click',function(e){if(e.target.tagName==='A')document.getElementById('mtoc').removeAttribute('open')});
+
+  var otp=document.getElementById('otp');
+  function sub(s){
+    var grp=groups.filter(function(g){return g.items.indexOf(s)>=0})[0];
+    if(grp) otp.innerHTML=grp.items.map(function(x){return '<a href="#'+x.id+'"'+(x===s?' style="color:var(--a)"':'')+'>'+x.getAttribute('data-title')+'</a>'}).join('');
+  }
+  var links=[].slice.call(document.querySelectorAll('#navlist a'));
+  function spy(){
+    var y=window.scrollY+120, on=secs[0];
+    secs.forEach(function(s){if(s.offsetTop<=y)on=s});
+    if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4)on=secs[secs.length-1];
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('data-id')===on.id)});
+    sub(on);
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  var q=document.getElementById('q'), nores=document.getElementById('nores');
+  q.addEventListener('input',function(){
+    var v=q.value.trim().toLowerCase(), any=false;
+    links.forEach(function(a){
+      var s=document.getElementById(a.getAttribute('data-id'));
+      var hit=!v||(s.getAttribute('data-title')+' '+s.textContent).toLowerCase().indexOf(v)>=0;
+      a.style.display=hit?'':'none'; if(hit)any=true;
+    });
+    [].forEach.call(document.querySelectorAll('#navlist .grp'),function(g){
+      g.style.display=[].some.call(g.querySelectorAll('a'),function(a){return a.style.display!=='none'})?'':'none'});
+    nores.style.display=any?'none':'block';
+  });
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var a=links.filter(function(a){return a.style.display!=='none'})[0]; if(a){location.hash=a.getAttribute('data-id')}}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+
+  [].forEach.call(document.querySelectorAll('[data-copy]'),function(b){
+    b.addEventListener('click',function(){
+      var t=b.parentNode.querySelector('pre').innerText;
+      var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)};
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){});
+      else{var r=document.createElement('textarea');r.value=t;document.body.appendChild(r);r.select();document.execCommand('copy');r.remove();done()}
+    });
+  });
+})();
+</script>
+</body>
+</html>

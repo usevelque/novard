@@ -37,7 +37,7 @@ nav a:hover{color:var(--t)}
 .btn{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:9px;font-weight:600;font-size:14px;background:var(--a);color:#04161c}
 .pill{display:inline-flex;align-items:center;gap:6px;font-family:"Geist Mono";font-size:11px;color:var(--a);background:var(--ad);border:1px solid #14475a;border-radius:6px;padding:3px 8px}
 .pill.w{color:var(--w);background:var(--wd);border-color:#4a3410}
-.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;padding:44px 0 20px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;padding-top:44px;padding-bottom:20px}
 .toc{position:sticky;top:88px;align-self:start;font-size:14px}
 .toc a{display:block;color:var(--m);padding:5px 0}
 .toc a:hover{color:var(--t)}
@@ -69,14 +69,14 @@ tr.tot td:last-child{color:var(--a)}
 .note{background:var(--p);border:1px solid var(--b);border-left:3px solid var(--w);border-radius:10px;padding:14px 16px;margin:14px 0;max-width:720px;color:var(--m);font-size:14px}
 footer{border-top:1px solid var(--b);margin-top:56px;padding:22px 0 30px;color:var(--d);font-size:12px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{display:none}.cards{grid-template-columns:1fr}.ex{grid-template-columns:1fr}h1{font-size:32px}}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{display:none}.cards{grid-template-columns:1fr}.ex{grid-template-columns:1fr}h1{font-size:32px}}
 @media (max-width:560px){nav .opt{display:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
   <a class="logo" href="../"><img src="../brand/mark.png" alt="">Novard</a>
-  <nav><a class="opt" href="../">Home</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn" href="../app/">Launch app</a></nav>
+  <nav><a class="opt" href="../">Home</a><a class="opt" href="../docs/">Docs</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn" href="../app/">Launch app</a></nav>
 </div></header>
 
 <div class="wrap layout">

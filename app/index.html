@@ -17,6 +17,10 @@
 <meta name="twitter:description" content="Paste any Hyperliquid address and see how far every position is from liquidation. Free, no wallet connect.">
 <meta name="twitter:image" content="https://usenovard.fun/brand/og.jpg">
 <link rel="icon" href="../brand/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -101,7 +105,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <body>
 <header><div class="wrap bar">
   <a class="logo" href="../"><img src="../brand/mark.png" alt="">Novard</a>
-  <nav><a class="opt" href="../">Home</a><a class="opt" href="../rules/">Rules</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn sec" href="../" style="height:36px">Back to site</a></nav>
+  <nav><a class="opt" href="../">Home</a><a class="opt" href="../rules/">Rules</a><a class="opt" href="../docs/">Docs</a><a class="opt" href="https://x.com/usenovard" target="_blank" rel="noopener">X</a><a class="btn sec" href="../" style="height:36px">Back to site</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -187,9 +191,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   function api(path,body){return fetch(ALERTS+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
   function setState(){
     var s=$('nstate'),b=$('nbtn'),n=$('nnote');
-    if(!('Notification' in window)){s.textContent='Not supported';s.className='pill n';b.disabled=true;n.textContent='This browser has no notifications. On iPhone, add the site to your Home Screen first.';return}
+    if(!('Notification' in window)){s.textContent='Not supported';s.className='pill n';b.disabled=true;n.textContent='This browser has no notifications. On iPhone (iOS 16.4+), tap Share, then Add to Home Screen, and open Novard from there.';return}
     var p=Notification.permission;
-    if(p==='denied'){s.textContent='Blocked';s.className='pill n';b.textContent='Alerts blocked in browser settings';b.disabled=true;return}
+    if(p==='denied'){s.textContent='Blocked';s.className='pill n';b.textContent='Alerts blocked in browser settings';b.disabled=true;n.innerHTML='Notifications are blocked for this site. Allow them from the icon left of the address bar, then reload. <a href="../docs/#troubleshooting">How to fix</a>';return}
     if(pushSub){s.textContent='On';s.className='pill';b.disabled=false;
       var other=pushAddr&&user&&pushAddr.toLowerCase()!==user.toLowerCase();
       b.textContent=other?'Move alerts to this address':'Turn off alerts';
