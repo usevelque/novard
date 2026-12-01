@@ -131,6 +131,12 @@
 [data-framer-name="Mark"] > [data-framer-name="Inner"]{display:none!important}
 #__framer-badge-container,.__framer-badge{display:none!important}
 html{scroll-behavior:smooth}
+.nv-x{display:inline-flex;align-items:center;justify-content:center;flex:none;width:47px;height:47px;border-radius:10px;background:#0e1217;border:1px solid #1e2631;color:#f4f6f8;transition:border-color .15s,background .15s}
+.nv-x:hover{border-color:#2c3747;background:#11161d}
+.nv-x svg{width:17px;height:17px;fill:currentColor}
+.nv-x.d{margin-right:-16px}
+.nv-x.m{width:38px;height:38px;border-radius:9px;margin-left:auto;margin-right:14px}
+.nv-x.m svg{width:15px;height:15px}
 </style><script id="novard-nav">
 (function(){
   var map={'./platform':'Platform','./pricing':'Security','./customers':'Customers',
@@ -186,6 +192,25 @@ html{scroll-behavior:smooth}
       else if(r.top){a.setAttribute('href','#');}
     });
   }
+
+  var XSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+  function xlink(cls){var a=document.createElement('a');a.className='nv-x '+cls;a.href=X;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Novard on X');a.innerHTML=XSVG;return a}
+  function addX(){
+    [].forEach.call(document.querySelectorAll('[data-framer-name="Primary"]'),function(p){
+      var links=p.closest('[data-framer-name="Links"]');
+      if(!links||links.querySelector('.nv-x')||(links.parentElement&&links.parentElement.querySelector('[data-framer-name="Menu Icon"]')))return;
+      var box=p.parentElement; if(box.parentElement!==links)return;
+      links.insertBefore(xlink('d'),box);
+    });
+    [].forEach.call(document.querySelectorAll('[data-framer-name="Logo, Menu"]'),function(bar){
+      if(bar.querySelector('.nv-x'))return;
+      var icon=bar.querySelector('[data-framer-name="Menu Icon"]'); if(!icon)return;
+      var host=icon.parentElement===bar?icon:icon.parentElement;
+      while(host.parentElement&&host.parentElement!==bar)host=host.parentElement;
+      bar.insertBefore(xlink('m'),host);
+    });
+  }
+  setInterval(addX,700);
   setTimeout(fixHrefs,500);setTimeout(fixHrefs,2000);setTimeout(fixHrefs,5000);
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href]');
