@@ -149,7 +149,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div style="padding:4px 16px 16px"><button class="btn sec" id="nbtn" style="width:100%">Turn on alerts</button><div class="note" id="nnote">Alerts keep coming when this site is closed.</div></div>
         </div>
         <div class="card" style="margin-top:12px">
-          <div class="ph"><div class="t">Novard Cover</div><span class="pill w">Opens with the coin</span></div>
+          <div class="ph"><div class="t">Novard Cover</div><span class="pill w">First claims Dec 8</span></div>
           <ul class="soon">
             <li><span>Refund</span><span>30% of what you lost</span></li>
             <li><span>Limit</span><span>25% of your holding</span></li>
@@ -157,8 +157,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <li><span>Weekly budget</span><span>10% of the pool</span></li>
             <li><span>Paid as</span><span>Half USDC, half coins</span></li>
             <li><span>Full rules</span><span><a href="../rules/" style="color:var(--a)">Read the rules</a></span></li>
+            <li><span>Contract</span><span><a href="#" id="ca" class="mono" style="color:var(--a)" title="Copy 0xa05b4a11963897e51c72f32ba4dbd5209b0c76cb">0xa05b…76cb</a> · <a href="https://dexscreener.com/elysium/0x664dc6bfff4ffcb083a2e1c35c19b6fc4368dff3355f685b99cf04cc83459a09" target="_blank" rel="noopener" style="color:var(--a)">Chart</a></span></li>
           </ul>
-          <div style="padding:0 16px 16px"><button class="btn pri" disabled style="width:100%">Sign &amp; Claim</button><div class="note">Claims open when the coin launches on Montra. Follow <a href="https://x.com/usenovard" target="_blank" rel="noopener" style="color:var(--a)">@usenovard</a> for the contract address. Any address posted elsewhere is not ours.</div></div>
+          <div style="padding:0 16px 16px"><button class="btn pri" disabled style="width:100%">Sign &amp; Claim</button><div class="note">Claims open on December 8, after the first 7 days of holding. The only contract is the one above, any other address is not ours.</div></div>
         </div>
       </div>
     </div>
@@ -292,7 +293,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     $('liqs').innerHTML='<table><tr><th>TIME</th><th>POSITION</th><th>LOST</th><th>30% BACK*</th></tr>'+g.map(function(x){
       var lost=Math.max(0,-(x.pnl)+x.fee);
       return '<tr><td class="mono">'+new Date(x.time).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(x.coin)+' <span class="sub">'+(/long/i.test(x.dir||'')?'long':/short/i.test(x.dir||'')?'short':'')+' liquidated</span></td><td class="mono">'+usd(lost)+'</td><td class="mono" style="color:var(--a)">'+usd(lost*0.3)+'</td></tr>';
-    }).join('')+'</table><div class="note" style="padding:0 16px 14px">*What Novard would return at 30%, before the holding limit and the weekly budget. Cover starts with the coin, past liquidations are not paid.</div>';
+    }).join('')+'</table><div class="note" style="padding:0 16px 14px">*What Novard would return at 30%, before the holding limit and the weekly budget. Cover started with the coin on Dec 1, earlier liquidations are not paid.</div>';
   }
   var dexes=null, active=[], n=0;
   function loadDexes(){if(dexes)return Promise.resolve(dexes);return post({type:'perpDexs'}).then(function(d){dexes=(d||[]).filter(Boolean).map(function(x){return x.name});return dexes}).catch(function(){dexes=[];return dexes})}
@@ -340,6 +341,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     $('positions').innerHTML='<div class="empty">Loading positions…</div>';$('liqs').innerHTML='<div class="empty">Loading fills…</div>';
     clearInterval(timer); tick(true); timer=setInterval(function(){if(!document.hidden||(typeof Notification!=='undefined'&&Notification.permission==='granted'))tick(false)},5000);
   }
+  $('ca').onclick=function(e){e.preventDefault();var t='0xa05b4a11963897e51c72f32ba4dbd5209b0c76cb',c=$('ca');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){c.textContent='Copied';setTimeout(function(){c.textContent='0xa05b…76cb'},1400)},function(){prompt('Contract',t)})};
   $('f').onsubmit=function(e){e.preventDefault();start($('addr').value)};
   var q=null;try{q=new URL(location.href).searchParams.get('a')}catch(e){}
   var saved=null;try{saved=localStorage.getItem('novard.addr')}catch(e){}

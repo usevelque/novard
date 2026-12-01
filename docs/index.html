@@ -109,6 +109,8 @@ td code{white-space:nowrap}
 .meter div{flex:1;border-radius:10px;padding:12px 14px;border:1px solid var(--b);background:var(--p)}
 .meter .v{font-family:"Space Grotesk";font-weight:600;font-size:18px}
 .meter .s{font-size:12px;color:var(--m)}
+.cpy{height:24px;padding:0 9px;margin-left:6px;border-radius:6px;border:1px solid var(--b2);background:var(--p2);color:var(--m);font:500 12px Geist,sans-serif;cursor:pointer;vertical-align:middle}
+.cpy:hover{color:var(--t)}
 .faq dt{color:var(--t);font-weight:500;margin-top:16px}
 .faq dd{color:var(--m);max-width:740px}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;max-width:760px}
@@ -152,7 +154,7 @@ mark{background:var(--ad);color:var(--t);border-radius:3px;padding:0 2px}
   <main id="main">
     <details class="mtoc" id="mtoc"><summary>Contents <span class="mono" style="color:var(--d);font-size:12px">tap to open</span></summary><div class="in" id="mlist"></div></details>
 
-    <span class="pill g"><i></i>Monitor and alerts are live</span> <span class="pill w">Cover opens with the coin</span>
+    <span class="pill g"><i></i>Monitor and alerts are live</span> <span class="pill g"><i></i>$NOVARD is live</span> <span class="pill w">First claims Dec 8</span>
     <h1 class="h">Novard documentation</h1>
     <p class="lead">Novard watches your Hyperliquid positions, warns you before a liquidation and, once the coin is live, pays part of the loss back from a pool funded by every trade of the coin. This is the full manual.</p>
 
@@ -164,7 +166,7 @@ mark{background:var(--ad);color:var(--t);border-radius:3px;padding:0 2px}
       <div class="cards">
         <a class="card" href="#dashboard"><div class="k">LIVE</div><div class="v">Risk monitor</div><div class="s">Every open position, its liquidation price and how far away it is. Refreshes every 5 seconds.</div></a>
         <a class="card" href="#alerts"><div class="k">LIVE</div><div class="v">Alerts</div><div class="s">Browser notifications at 10%, 5% and 2% from liquidation, even with the site closed.</div></a>
-        <a class="card" href="#cover"><div class="k" style="color:var(--w)">AT LAUNCH</div><div class="v">Cover</div><div class="s">Hold Novard for 7 days and get 30% of a liquidation loss back, within fixed limits.</div></a>
+        <a class="card" href="#cover"><div class="k" style="color:var(--w)">CLAIMS FROM DEC 8</div><div class="v">Cover</div><div class="s">Hold Novard for 7 days and get 30% of a liquidation loss back, within fixed limits.</div></a>
       </div>
       <p>Nothing here asks you to connect a wallet. The monitor reads Hyperliquid's public data by address, the same data any block explorer shows.</p>
     </section>
@@ -231,7 +233,7 @@ distance = (liquidationPrice <span class="c-k">-</span> mark) <span class="c-k">
         <li><b>What counts.</b> Only fills that Hyperliquid marks as a liquidation of this address. Closing at a loss by hand is not a liquidation.</li>
         <li><b>Grouping.</b> A liquidation is often split into many fills. Fills of the same coin within the same minute are shown as one row.</li>
         <li><b>Lost</b> is the realized loss of those fills plus the fees paid on them.</li>
-        <li><b>30% back</b> is what Novard would return before the holding limit and the weekly budget. It is an illustration: cover starts with the coin and past liquidations are not paid.</li>
+        <li><b>30% back</b> is what Novard would return before the holding limit and the weekly budget. It is an illustration: cover started with the coin on December 1, 2026, and earlier liquidations are not paid.</li>
       </ul>
     </section>
 
@@ -344,7 +346,7 @@ Address 0x07e9…30ba. Liquidation at 58047.9. Add margin or cut size on Hyperli
     </section>
 
     <section id="claims" data-title="Filing a claim">
-      <h2 class="h">Filing a claim <span class="pill w">At launch</span><a class="anchor" href="#claims">#</a></h2>
+      <h2 class="h">Filing a claim <span class="pill w">From Dec 8</span><a class="anchor" href="#claims">#</a></h2>
       <ol class="steps">
         <li><b>Open the app</b> on the liquidated address. The liquidation is already in Recent liquidations with its loss counted.</li>
         <li><b>Press Sign &amp; Claim.</b> Your wallet asks for a signature. It is a plain message, it cannot move funds and costs no gas.</li>
@@ -380,7 +382,8 @@ Address 0x07e9…30ba. Liquidation at 58047.9. Add margin or cut size on Hyperli
         <tr><td><b>Website</b></td><td><a href="https://usenovard.fun">usenovard.fun</a></td></tr>
         <tr><td><b>App</b></td><td><a href="../app/">usenovard.fun/app</a></td></tr>
         <tr><td><b>X</b></td><td><a href="https://x.com/usenovard" target="_blank" rel="noopener">@usenovard</a></td></tr>
-        <tr><td><b>Contract address</b></td><td>Posted only on @usenovard at launch.</td></tr>
+        <tr><td><b>Contract, $NOVARD</b></td><td><code style="word-break:break-all;white-space:normal">0xa05b4a11963897e51c72f32ba4dbd5209b0c76cb</code> <button type="button" class="cpy" data-ca="0xa05b4a11963897e51c72f32ba4dbd5209b0c76cb">Copy</button></td></tr>
+        <tr><td><b>Chart</b></td><td><a href="https://dexscreener.com/elysium/0x664dc6bfff4ffcb083a2e1c35c19b6fc4368dff3355f685b99cf04cc83459a09" target="_blank" rel="noopener">DexScreener</a> · <a href="https://elysium.kinetiq.xyz/token/0xa05b4a11963897e51c72f32ba4dbd5209b0c76cb" target="_blank" rel="noopener">Elysium explorer</a></td></tr>
       </table></div>
       <div class="note w"><b>No Telegram, no Discord.</b> Novard has no group chats and never DMs first. Any contract address, airdrop or support account outside the links above is not ours.</div>
     </section>
@@ -468,9 +471,10 @@ Address 0x07e9…30ba. Liquidation at 58047.9. Add margin or cut size on Hyperli
       <h2 class="h">Changelog<a class="anchor" href="#changelog">#</a></h2>
       <div class="tbl"><table>
         <tr><th>WHEN</th><th>WHAT SHIPPED</th></tr>
+        <tr><td class="mono">Dec 1, 2026</td><td><b>$NOVARD is live</b> on Elysium. Creator fees start filling the payout pool, first claims open on December 8.</td></tr>
         <tr><td class="mono">Dec 2026</td><td><b>Background alerts.</b> A server now watches addresses every minute and alerts arrive with the site closed. New domain, usenovard.fun, and these docs.</td></tr>
         <tr><td class="mono">Nov 2026</td><td><b>Risk monitor.</b> Positions, distance to liquidation, recent liquidations, sub-accounts and HIP-3 markets. Payout rules published.</td></tr>
-        <tr><td class="mono">Next</td><td><b>Coin and cover.</b> Launch on Montra, payout pool, claim bot, public claim log.</td></tr>
+        <tr><td class="mono">Next</td><td><b>Claims.</b> Pool balance and holding check in the app, Sign &amp; Claim, claim bot, public claim log.</td></tr>
       </table></div>
     </section>
 
@@ -534,6 +538,7 @@ Address 0x07e9…30ba. Liquidation at 58047.9. Add margin or cut size on Hyperli
   });
   document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
 
+  [].forEach.call(document.querySelectorAll('.cpy'),function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-ca');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)},function(){prompt('Contract',t)})})});
   [].forEach.call(document.querySelectorAll('[data-copy]'),function(b){
     b.addEventListener('click',function(){
       var t=b.parentNode.querySelector('pre').innerText;
